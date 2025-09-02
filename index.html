@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Secure Message Encryptor</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 40px;
+      width: 100%;
+      max-width: 600px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .header h1 {
+      font-size: 2.2em;
+      color: #333;
+      margin-bottom: 10px;
+    }
+
+    .header p {
+      color: #666;
+      font-size: 1.1em;
+    }
+
+    .mode-selector {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 30px;
+      background: #f8f9fa;
+      border-radius: 12px;
+      padding: 6px;
+    }
+
+    .mode-btn {
+      flex: 1;
+      padding: 12px 20px;
+      border: none;
+      background: transparent;
+      color: #666;
+      font-size: 1em;
+      font-weight: 500;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .mode-btn.active {
+      background: #667eea;
+      color: white;
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+
+    .mode-content {
+      display: none;
+    }
+
+    .mode-content.active {
+      display: block;
+    }
+
+    .input-group {
+      margin-bottom: 25px;
+    }
+
+    .input-label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 500;
+      color: #333;
+    }
+
+    .password-input {
+      position: relative;
+    }
+
+    input[type="password"], input[type="text"], textarea {
+      width: 100%;
+      padding: 15px;
+      border: 2px solid #e1e5e9;
+      border-radius: 10px;
+      font-size: 1em;
+      transition: all 0.3s ease;
+      background: #fafbfc;
+    }
+
+    input[type="password"]:focus, input[type="text"]:focus, textarea:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      background: white;
+    }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+      font-family: 'Courier New', monospace;
+      padding-right: 50px;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin: 20px 0;
+    }
+
+    .btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1em;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: #667eea;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #5a67d8;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn-secondary {
+      background: #48bb78;
+      color: white;
+    }
+
+    .btn-secondary:hover {
+      background: #38a169;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(72, 187, 120, 0.3);
+    }
+
+    .btn:disabled {
+      background: #cbd5e0;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .result-section {
+      margin-top: 25px;
+    }
+
+    .copy-section {
+      position: relative;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      padding: 6px 10px;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.8em;
+      transition: all 0.3s ease;
+      z-index: 10;
+      min-width: 32px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+
+    .copy-btn:hover {
+      background: #5a67d8;
+    }
+
+    .notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 15px 20px;
+      border-radius: 8px;
+      color: white;
+      font-weight: 500;
+      transform: translateX(400px);
+      transition: transform 0.3s ease;
+      z-index: 1000;
+    }
+
+    .notification.show {
+      transform: translateX(0);
+    }
+
+    .notification.success {
+      background: #48bb78;
+    }
+
+    .notification.error {
+      background: #f56565;
+    }
+
+    .strength-meter {
+      height: 4px;
+      background: #e1e5e9;
+      border-radius: 2px;
+      margin-top: 5px;
+      overflow: hidden;
+    }
+
+    .strength-fill {
+      height: 100%;
+      transition: all 0.3s ease;
+      border-radius: 2px;
+    }
+
+    .strength-weak { background: #f56565; width: 25%; }
+    .strength-fair { background: #ed8936; width: 50%; }
+    .strength-good { background: #48bb78; width: 75%; }
+    .strength-strong { background: #38a169; width: 100%; }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 20px;
+        margin: 10px;
+      }
+      
+      .btn-group {
+        flex-direction: column;
+      }
+      
+      .mode-selector {
+        flex-direction: column;
+        gap: 6px;
+      }
+      
+      .copy-btn {
+        position: relative;
+        top: auto;
+        right: auto;
+        margin: 8px 0 0 0;
+        width: 100%;
+        justify-content: center;
+      }
+      
+      .copy-section {
+        display: flex;
+        flex-direction: column;
+      }
+      
+      textarea {
+        padding-right: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🔐 Secure Message Tool</h1>
+      <p>Encrypt and decrypt messages with password-based AES-256 encryption</p>
+    </div>
+
+    <div class="mode-selector">
+      <button class="mode-btn active" onclick="switchMode('encrypt')">🔒 Encrypt</button>
+      <button class="mode-btn" onclick="switchMode('decrypt')">🔓 Decrypt</button>
+    </div>
+
+    <div class="input-group">
+      <label class="input-label">Password</label>
+      <div class="password-input">
+        <input type="password" id="password" placeholder="Enter a secure password">
+        <div class="strength-meter">
+          <div class="strength-fill" id="strengthBar"></div>
+        </div>
+        <div class="password-requirements" id="passwordRequirements">
+          <div class="requirements-title">Password Requirements:</div>
+          <div class="requirement" id="req-length">
+            <span class="req-icon"></span>• At least 8 characters
+          </div>
+          <div class="requirement" id="req-upper">
+            <span class="req-icon"></span>• One uppercase letter (A-Z)
+          </div>
+          <div class="requirement" id="req-lower">
+            <span class="req-icon"></span>• One lowercase letter (a-z)
+          </div>
+          <div class="requirement" id="req-number">
+            <span class="req-icon"></span>• One number (0-9)
+          </div>
+          <div class="requirement" id="req-symbol">
+            <span class="req-icon"></span>• One special character (!@#$%^&*)
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Encrypt Mode -->
+    <div id="encryptMode" class="mode-content active">
+      <div class="input-group">
+        <label class="input-label">Message to Encrypt</label>
+        <textarea id="plainText" placeholder="Enter your message here..."></textarea>
+      </div>
+
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="encryptMessage()">
+          🔒 Encrypt Message
+        </button>
+        <button class="btn btn-secondary" onclick="clearFields('encrypt')">
+          🗑️ Clear
+        </button>
+      </div>
+
+      <div class="result-section">
+        <label class="input-label">Encrypted Message</label>
+        <div class="copy-section">
+          <textarea id="encryptedText" readonly placeholder="Encrypted message will appear here..."></textarea>
+          <button class="copy-btn" onclick="copyToClipboard('encryptedText')" title="Copy to clipboard">
+            📋 Copy
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Decrypt Mode -->
+    <div id="decryptMode" class="mode-content">
+      <div class="input-group">
+        <label class="input-label">Encrypted Message</label>
+        <div class="copy-section">
+          <textarea id="cipherText" placeholder="Paste encrypted message here..."></textarea>
+          <button class="copy-btn" onclick="pasteFromClipboard('cipherText')" title="Paste from clipboard">
+            📥     Paste
+          </button>
+        </div>
+      </div>
+
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="decryptMessage()">
+          🔓 Decrypt Message
+        </button>
+        <button class="btn btn-secondary" onclick="clearFields('decrypt')">
+          🗑️ Clear
+        </button>
+      </div>
+
+      <div class="result-section">
+        <label class="input-label">Decrypted Message</label>
+        <div class="copy-section">
+          <textarea id="decryptedText" readonly placeholder="Decrypted message will appear here..."></textarea>
+          <button class="copy-btn" onclick="copyToClipboard('decryptedText')" title="Copy to clipboard">
+            📋 Copy
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Password strength checker and requirements validator
+    document.getElementById('password').addEventListener('input', function() {
+      const password = this.value;
+      const strengthBar = document.getElementById('strengthBar');
+      
+      // Check requirements
+      const requirements = {
+        length: password.length >= 8,
+        upper: /[A-Z]/.test(password),
+        lower: /[a-z]/.test(password),
+        number: /[0-9]/.test(password),
+        symbol: /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?`~]/.test(password)
+      };
+      
+      // Update requirement indicators
+      updateRequirement('req-length', requirements.length);
+      updateRequirement('req-upper', requirements.upper);
+      updateRequirement('req-lower', requirements.lower);
+      updateRequirement('req-number', requirements.number);
+      updateRequirement('req-symbol', requirements.symbol);
+      
+      // Calculate strength
+      const metRequirements = Object.values(requirements).filter(Boolean).length;
+      const classes = ['strength-weak', 'strength-fair', 'strength-good', 'strength-strong'];
+      
+      strengthBar.className = 'strength-fill';
+      if (metRequirements > 0) {
+        const strengthIndex = Math.min(metRequirements - 1, 3);
+        strengthBar.classList.add(classes[strengthIndex]);
+      }
+      
+      // Store password validation state
+      window.passwordValid = Object.values(requirements).every(Boolean);
+      updateButtonStates();
+    });
+
+    function updateRequirement(id, met) {
+      const element = document.getElementById(id);
+      
+      if (met) {
+        element.classList.add('met');
+      } else {
+        element.classList.remove('met');
+      }
+    }
+
+    function updateButtonStates() {
+      const encryptBtn = document.querySelector('#encryptMode .btn-primary');
+      const decryptBtn = document.querySelector('#decryptMode .btn-primary');
+      const passwordValid = window.passwordValid || false;
+      
+      encryptBtn.disabled = !passwordValid;
+      decryptBtn.disabled = !passwordValid;
+      
+      if (!passwordValid) {
+        encryptBtn.title = 'Please meet all password requirements first';
+        decryptBtn.title = 'Please meet all password requirements first';
+      } else {
+        encryptBtn.title = '';
+        decryptBtn.title = '';
+      }
+    }
+
+    // Initialize password validation state
+    window.passwordValid = false;
+
+    function switchMode(mode) {
+      // Update buttons
+      document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+      
+      // Update content
+      document.querySelectorAll('.mode-content').forEach(content => content.classList.remove('active'));
+      document.getElementById(mode + 'Mode').classList.add('active');
+    }
+
+    async function getKey(password, salt) {
+      const enc = new TextEncoder();
+      const keyMaterial = await crypto.subtle.importKey(
+        "raw", 
+        enc.encode(password), 
+        "PBKDF2", 
+        false, 
+        ["deriveKey"]
+      );
+      return crypto.subtle.deriveKey(
+        { 
+          name: "PBKDF2", 
+          salt: salt, 
+          iterations: 100000, 
+          hash: "SHA-256" 
+        },
+        keyMaterial,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["encrypt", "decrypt"]
+      );
+    }
+
+    async function encryptMessage() {
+      try {
+        const password = document.getElementById("password").value;
+        const message = document.getElementById("plainText").value;
+        
+        if (!password) {
+          showNotification("Please enter a password!", "error");
+          return;
+        }
+        
+        if (!window.passwordValid) {
+          showNotification("Please ensure your password meets all security requirements!", "error");
+          return;
+        }
+        
+        if (!message) {
+          showNotification("Please enter a message to encrypt!", "error");
+          return;
+        }
+
+        const enc = new TextEncoder();
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const key = await getKey(password, salt);
+
+        const cipher = await crypto.subtle.encrypt(
+          { name: "AES-GCM", iv: iv },
+          key,
+          enc.encode(message)
+        );
+
+        const combined = new Uint8Array([...salt, ...iv, ...new Uint8Array(cipher)]);
+        const encrypted = btoa(String.fromCharCode(...combined));
+        
+        document.getElementById("encryptedText").value = encrypted;
+        showNotification("Message encrypted successfully!", "success");
+        
+      } catch (error) {
+        console.error(error);
+        showNotification("Encryption failed. Please try again.", "error");
+      }
+    }
+
+    async function decryptMessage() {
+      try {
+        const password = document.getElementById("password").value;
+        const encryptedData = document.getElementById("cipherText").value.trim();
+        
+        if (!password) {
+          showNotification("Please enter the password!", "error");
+          return;
+        }
+        
+        if (!window.passwordValid) {
+          showNotification("Please ensure your password meets all security requirements!", "error");
+          return;
+        }
+        
+        if (!encryptedData) {
+          showNotification("Please paste the encrypted message!", "error");
+          return;
+        }
+
+        const data = atob(encryptedData);
+        const bytes = new Uint8Array([...data].map(c => c.charCodeAt(0)));
+
+        const salt = bytes.slice(0, 16);
+        const iv = bytes.slice(16, 28);
+        const ciphertext = bytes.slice(28);
+
+        const key = await getKey(password, salt);
+        const decrypted = await crypto.subtle.decrypt(
+          { name: "AES-GCM", iv: iv },
+          key,
+          ciphertext
+        );
+
+        const message = new TextDecoder().decode(decrypted);
+        document.getElementById("decryptedText").value = message;
+        showNotification("Message decrypted successfully!", "success");
+        
+      } catch (error) {
+        console.error(error);
+        showNotification("Decryption failed. Check your password and encrypted text.", "error");
+      }
+    }
+
+    async function copyToClipboard(elementId) {
+      try {
+        const text = document.getElementById(elementId).value;
+        if (!text) {
+          showNotification("Nothing to copy!", "error");
+          return;
+        }
+        
+        await navigator.clipboard.writeText(text);
+        showNotification("Copied to clipboard!", "success");
+      } catch (error) {
+        showNotification("Failed to copy. Please copy manually.", "error");
+      }
+    }
+
+    async function pasteFromClipboard(elementId) {
+      try {
+        const text = await navigator.clipboard.readText();
+        document.getElementById(elementId).value = text;
+        showNotification("Pasted from clipboard!", "success");
+      } catch (error) {
+        showNotification("Failed to paste. Please paste manually.", "error");
+      }
+    }
+
+    function clearFields(mode) {
+      if (mode === 'encrypt') {
+        document.getElementById('plainText').value = '';
+        document.getElementById('encryptedText').value = '';
+      } else {
+        document.getElementById('cipherText').value = '';
+        document.getElementById('decryptedText').value = '';
+      }
+      showNotification("Fields cleared!", "success");
+    }
+
+    function showNotification(message, type) {
+      const notification = document.createElement('div');
+      notification.className = `notification ${type}`;
+      notification.textContent = message;
+      
+      document.body.appendChild(notification);
+      
+      setTimeout(() => notification.classList.add('show'), 100);
+      
+      setTimeout(() => {
+        notification.classList.remove('show');
+        setTimeout(() => document.body.removeChild(notification), 300);
+      }, 3000);
+    }
+
+    // Allow Enter key to trigger encryption/decryption
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' && e.ctrlKey) {
+        const activeMode = document.querySelector('.mode-content.active');
+        if (activeMode.id === 'encryptMode') {
+          encryptMessage();
+        } else {
+          decryptMessage();
+        }
+      }
+    });
+  </script>
+</body>
+  </html>
